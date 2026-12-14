@@ -1,17 +1,17 @@
-use lemmy_client::lemmy_api_common::comment::{GetComments, GetCommentsResponse};
-use leptos::prelude::{server_fn::codec::GetUrl, *};
+use lemmy_client::lemmy_api_common::{
+  comment::{CommentView, GetComments},
+  PagedResponse,
+};
+use leptos::prelude::{server, server_fn::codec::GetUrl, ServerFnError};
 
 #[server(prefix = "/serverfn", input = GetUrl)]
-pub async fn list_comments(body: GetComments) -> Result<GetCommentsResponse, ServerFnError> {
-  use crate::utils::{get_client_and_session, GetJwt};
-  use lemmy_client::LemmyRequest;
+pub async fn list_comments(body: GetComments) -> Result<PagedResponse<CommentView>, ServerFnError> {
+  use crate::utils::get_client_and_session;
 
-  let (client, session) = get_client_and_session().await?;
-
-  let jwt = session.get_jwt()?;
+  let (client, _) = get_client_and_session().await?;
 
   client
-    .list_comments(LemmyRequest { body, jwt })
+    .list_comments(body)
     .await
     .map_err(|e| ServerFnError::ServerError(e.to_string()))
 }

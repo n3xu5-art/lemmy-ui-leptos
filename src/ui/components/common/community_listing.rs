@@ -2,14 +2,14 @@ use crate::{
   ui::components::common::icon::{Icon, IconType},
   utils::create_community_apub_name,
 };
-use lemmy_client::lemmy_api_common::lemmy_db_schema::source::community::Community;
+use lemmy_client::lemmy_api_common::community::Community;
 use leptos::{either::Either, prelude::*};
 use leptos_router::components::A;
 
 #[component]
 pub fn CommunityListing(community: Community) -> impl IntoView {
   let community_apub_name =
-    create_community_apub_name(&community.name, community.actor_id.inner().as_str());
+    create_community_apub_name(&community.name, community.ap_id.inner().as_str());
   let icon = community.icon.as_ref().map(|i| i.inner().to_string());
 
   view! {

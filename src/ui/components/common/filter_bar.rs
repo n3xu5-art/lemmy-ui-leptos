@@ -1,5 +1,5 @@
 use crate::ui::components::common::icon::{Icon, IconSize, IconType};
-use lemmy_client::lemmy_api_common::lemmy_db_schema::{ListingType, SortType};
+use lemmy_db_schema_file::enums::{ListingType, PostSortType};
 use leptos::prelude::*;
 use leptos_fluent::move_tr;
 use listing_type_link::ListingTypeLink;
@@ -33,9 +33,9 @@ pub fn FilterBar() -> impl IntoView {
           </span>
         </summary>
         <menu class="*:p-0 p-2 shadow-sm menu dropdown-content z-1 bg-base-100 rounded-box">
-          <SortTypeLink link_sort_type=SortType::Active text=move_tr!("active") />
-          <SortTypeLink link_sort_type=SortType::Hot text=move_tr!("hot") />
-          <SortTypeLink link_sort_type=SortType::New text=move_tr!("new") />
+          <SortTypeLink link_sort_type=PostSortType::Active text=move_tr!("active") />
+          <SortTypeLink link_sort_type=PostSortType::Hot text=move_tr!("hot") />
+          <SortTypeLink link_sort_type=PostSortType::New text=move_tr!("new") />
         </menu>
       </details>
     </div>

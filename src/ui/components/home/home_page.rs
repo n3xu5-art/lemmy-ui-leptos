@@ -13,7 +13,7 @@ use crate::{
   },
   utils::{derive_listing_type, derive_sort_type},
 };
-use lemmy_client::lemmy_api_common::{post::GetPosts, site::GetSiteResponse};
+use lemmy_client::lemmy_api_common::post::GetPosts;
 use leptos::prelude::*;
 use leptos_fluent::move_tr;
 
@@ -50,7 +50,7 @@ pub fn HomePage() -> impl IntoView {
               posts_resource
                 .await
                 .map(|posts_response| {
-                  view! { <PostListings posts=posts_response.posts /> }
+                  view! { <PostListings posts=posts_response.items /> }
                 })
             })}
           </ErrorBoundary>
@@ -64,10 +64,11 @@ pub fn HomePage() -> impl IntoView {
             site_resource
               .await
               .map(|site_response| {
-                let GetSiteResponse { site_view, admins, .. } = site_response;
+                let site_view = site_response.site.site_view;
+                let admins = site_response.site.admins;
                 let sidebar_data = SidebarData::Site(SiteSidebarData {
                   site: site_view.site,
-                  counts: site_view.counts,
+                  local_site: site_view.local_site,
                   admins: admins.into_iter().map(|admin| admin.person).collect(),
                 });
 

@@ -1,25 +1,15 @@
 use crate::utils::types::ServerActionFn;
-use lemmy_client::{
-  lemmy_api_common::{
-    lemmy_db_schema::newtypes::PostId,
-    post::{PostResponse, SavePost as SavePostBody},
-  },
-  LemmyRequest,
-};
+use lemmy_client::lemmy_api_common::post::{PostId, PostResponse};
 use leptos::prelude::*;
 
 #[server(prefix = "/serverfn")]
 async fn save_post(id: PostId, save: bool) -> Result<PostResponse, ServerFnError> {
-  use crate::utils::{get_client_and_session, GetJwt};
-  let (client, session) = get_client_and_session().await?;
-
-  let jwt = session.get_jwt()?;
+  use crate::utils::get_client_and_session;
+  use lemmy_client::lemmy_api_common::post::actions::SavePost as SavePostBody;
+  let (client, _) = get_client_and_session().await?;
 
   client
-    .save_post(LemmyRequest {
-      body: SavePostBody { post_id: id, save },
-      jwt,
-    })
+    .save_post(SavePostBody { post_id: id, save })
     .await
     .map_err(|e| ServerFnError::ServerError(e.to_string()))
 }

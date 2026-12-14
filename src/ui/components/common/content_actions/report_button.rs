@@ -2,7 +2,7 @@ use crate::{
   ui::components::common::icon::{Icon, IconType},
   utils::types::{PostOrCommentId, ReportModalData, ReportModalNode},
 };
-use lemmy_client::lemmy_api_common::lemmy_db_schema::source::person::Person;
+use lemmy_client::lemmy_api_common::person::Person;
 use leptos::prelude::*;
 use leptos_fluent::move_tr;
 
@@ -12,7 +12,7 @@ fn report_content<'a>(creator: &'a Person, post_or_comment_id: PostOrCommentId) 
 
   set_report_modal_data.set(ReportModalData {
     post_or_comment_id,
-    creator_actor_id: creator.actor_id.inner().as_str().to_owned(),
+    creator_actor_id: creator.ap_id.inner().as_str().to_owned(),
     creator_name: creator.name.clone(),
   });
   let _ = report_modal

@@ -40,26 +40,26 @@ pub fn Sidebar(data: SidebarData) -> impl IntoView {
       move_tr!("admins"),
       s.admins.clone(),
       s.site.name.clone(),
-      s.site.description.clone(),
-      s.counts.posts,
-      s.counts.comments,
-      s.counts.users_active_day,
-      s.counts.users_active_week,
-      s.counts.users_active_month,
-      s.counts.users_active_half_year,
+      s.site.summary.clone(),
+      s.local_site.posts,
+      s.local_site.comments,
+      s.local_site.users_active_day,
+      s.local_site.users_active_week,
+      s.local_site.users_active_month,
+      s.local_site.users_active_half_year,
     ),
     SidebarData::Community(ref c) => (
       move_tr!("community-stats"),
       move_tr!("moderators"),
       c.moderators.clone(),
       c.community.name.clone(),
-      c.community.description.clone(),
-      c.counts.posts,
-      c.counts.comments,
-      c.counts.users_active_day,
-      c.counts.users_active_week,
-      c.counts.users_active_month,
-      c.counts.users_active_half_year,
+      c.community.summary.clone(),
+      c.community.posts,
+      c.community.comments,
+      c.community.users_active_day,
+      c.community.users_active_week,
+      c.community.users_active_month,
+      c.community.users_active_half_year,
     ),
   };
 
@@ -91,7 +91,7 @@ pub fn Sidebar(data: SidebarData) -> impl IntoView {
                 view! {
                   <div>
                     <Icon icon=IconType::Communities size=IconSize::Large class="inline" />
-                    {s.counts.communities.pretty_format()}
+                    {s.local_site.communities.pretty_format()}
                     " "
                     <span class="text-sm">{move_tr!("communities")}</span>
                   </div>
@@ -123,13 +123,13 @@ pub fn Sidebar(data: SidebarData) -> impl IntoView {
               <UserStatRow text=past_6_months count=users_6_months />
               {match data {
                 SidebarData::Site(ref s) => {
-                  Either::Left(view! { <UserStatRow text=all_time count=s.counts.users /> })
+                  Either::Left(view! { <UserStatRow text=all_time count=s.local_site.users /> })
                 }
                 SidebarData::Community(ref c) => {
                   Either::Right(
                     view! {
-                      <UserStatRow text=local_subscribers count=c.counts.subscribers_local />
-                      <UserStatRow text=subscribers count=c.counts.subscribers />
+                      <UserStatRow text=local_subscribers count=c.community.subscribers_local />
+                      <UserStatRow text=subscribers count=c.community.subscribers />
                     },
                   )
                 }

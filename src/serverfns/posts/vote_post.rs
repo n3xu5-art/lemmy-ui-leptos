@@ -1,25 +1,30 @@
 use crate::utils::types::ServerActionFn;
-use lemmy_client::{
-  lemmy_api_common::{
-    lemmy_db_schema::newtypes::PostId,
-    post::{CreatePostLike, PostResponse},
-  },
-  LemmyRequest,
-};
+use lemmy_client::lemmy_api_common::post::{PostId, PostResponse};
 use leptos::prelude::*;
 
 #[server(prefix = "/serverfn")]
 async fn vote_post(id: PostId, score: i16) -> Result<PostResponse, ServerFnError> {
-  use crate::utils::{get_client_and_session, GetJwt};
+  use crate::utils::get_client_and_session;
+  use lemmy_client::lemmy_api_common::post::actions::CreatePostLike;
 
-  let (client, session) = get_client_and_session().await?;
+  let (client, _) = get_client_and_session().await?;
 
-  let jwt = session.get_jwt()?;
+  // The forms send a score (1, -1, or 0 to undo); Lemmy 1.0 takes up, down, or neither.
+  let is_upvote = match score {
+    1 => Some(true),
+    -1 => Some(false),
+    0 => None,
+    _ => {
+      return Err(ServerFnError::ServerError(format!(
+        "a vote is 1, -1 or 0, not {score}"
+      )))
+    }
+  };
 
   client
-    .like_post(LemmyRequest {
-      body: CreatePostLike { post_id: id, score },
-      jwt,
+    .like_post(CreatePostLike {
+      post_id: id,
+      is_upvote,
     })
     .await
     .map_err(|e| ServerFnError::ServerError(e.to_string()))

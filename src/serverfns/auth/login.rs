@@ -4,7 +4,7 @@ use leptos::prelude::{server_fn::error::NoCustomError, *};
 #[server(prefix = "/serverfn")]
 pub async fn login(username_or_email: String, password: String) -> Result<(), ServerFnError> {
   use crate::utils::get_client_and_session;
-  use lemmy_client::lemmy_api_common::person::Login as LoginBody;
+  use lemmy_client::lemmy_api_common::account::auth::Login as LoginBody;
 
   let (client, session) = get_client_and_session().await?;
 
@@ -12,6 +12,7 @@ pub async fn login(username_or_email: String, password: String) -> Result<(), Se
     username_or_email: username_or_email.into(),
     password: password.into(),
     totp_2fa_token: None,
+    stay_logged_in: None,
   };
 
   if let Some(jwt) = client

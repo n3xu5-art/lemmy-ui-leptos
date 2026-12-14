@@ -8,6 +8,7 @@ use leptos_fluent::tr;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InputType {
   Text,
+  Email,
   Password,
 }
 
@@ -23,6 +24,10 @@ pub fn TextInput(
   #[prop(default = InputType::Text)] input_type: InputType,
   #[prop(optional)] validation_class: Signal<String>,
   #[prop(default = false)] autofocus: bool,
+  /// What the browser or a password manager may fill in: `username`, `email`,
+  /// `current-password`, `new-password`, `off`, …
+  #[prop(optional)]
+  autocomplete: Option<&'static str>,
 ) -> impl IntoView {
   let show_password = RwSignal::new(false);
   let for_id = id.get().clone();
@@ -31,8 +36,11 @@ pub fn TextInput(
   view! {
     <div class="relative w-full mt-8">
       <input
-        type=move || {
-          if input_type == InputType::Text || show_password.get() { "text" } else { "password" }
+        type=move || match input_type {
+          InputType::Text => "text",
+          InputType::Email => "email",
+          InputType::Password if show_password.get() => "text",
+          InputType::Password => "password",
         }
 
         id=move || id.get()
@@ -50,6 +58,7 @@ pub fn TextInput(
         minlength=move || min_length.get()
         pattern=pattern
         autofocus=autofocus
+        autocomplete=autocomplete
       />
 
       <Show when=move || input_type == InputType::Password>

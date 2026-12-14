@@ -1,8 +1,8 @@
 use crate::{
   contexts::site_resource_context::SiteResource,
-  utils::{derive_listing_type, derive_user_is_logged_in, traits::BoolOptionStr},
+  utils::{derive_listing_type, derive_user_is_logged_in, traits::BoolOptionStr, QueryParam},
 };
-use lemmy_client::lemmy_api_common::lemmy_db_schema::ListingType;
+use lemmy_db_schema_file::enums::ListingType;
 use leptos::prelude::*;
 use leptos_router::{components::A, hooks::use_query_map};
 
@@ -27,7 +27,7 @@ pub fn ListingTypeLink(link_listing_type: ListingType, text: Signal<String>) -> 
           String::from("javascript:void(0)")
         } else {
           let mut query = query.get();
-          query.replace("listingType", link_listing_type.to_string());
+          query.replace("listingType", link_listing_type.to_param().to_string());
           query.to_query_string()
         }
       }

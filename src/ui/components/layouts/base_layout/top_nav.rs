@@ -25,7 +25,7 @@ fn InstanceName() -> impl IntoView {
       site_resource.await.map(|site_response| {
         view! {
           <A href="/" attr:class="block navbar-start text-xl whitespace-nowrap">
-            {site_response.site_view.site.name}
+            {site_response.site.site_view.site.name}
           </A>
         }
       })

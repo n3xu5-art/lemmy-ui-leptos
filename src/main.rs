@@ -3,7 +3,7 @@ use leptos_meta::MetaTags;
 
 cfg_if! {
     if #[cfg(feature = "ssr")] {
-        use lemmy_ui_leptos::{App, cookie_middleware::cookie_middleware, host::get_client};
+        use lemmy_ui_leptos::{App, cookie_middleware::cookie_middleware};
         use actix_files::Files;
         use actix_web::{*, App as ActixApp};
         use leptos::prelude::*;
@@ -71,7 +71,6 @@ cfg_if! {
                           }
                         }
                     )
-                    .app_data(web::Data::new(get_client()))
                     .app_data(web::Data::new(leptos_options.clone()))
                     .service(Files::new("/", site_root.as_ref()))
             })
