@@ -18,7 +18,14 @@ use crate::{
     home::home_page::HomePage,
     layouts::base_layout::BaseLayout,
     login::login_page::LoginPage,
-    post::post_page::PostPage,
+    moderation::{
+      applications_page::ApplicationsPage,
+      modlog_page::ModlogPage,
+      reports_page::ReportsPage,
+    },
+    oauth::oauth_username_page::OauthUsernamePage,
+    post::{create_post_page::CreatePostPage, post_page::PostPage},
+    signup::signup_page::SignupPage,
   },
 };
 use contexts::site_resource_context::SiteResource;
@@ -87,7 +94,7 @@ fn AppRoutes() -> impl IntoView {
         <ParentRoute path=path!("") view=BaseLayout ssr=SsrMode::Async>
           <Route path=path!("") view=HomePage />
 
-          <Route path=path!("create_post") view=CommunitiesPage />
+          <Route path=path!("create_post") view=CreatePostPage />
           <Route path=path!("post/:id") view=PostPage />
 
           <Route path=path!("search") view=CommunitiesPage />
@@ -103,7 +110,14 @@ fn AppRoutes() -> impl IntoView {
 
           <ProtectedRoute
             path=path!("signup")
-            view=CommunitiesPage
+            view=SignupPage
+            redirect_path=move || "/"
+            condition=move || user_is_logged_in().map(|show| !show)
+          />
+
+          <ProtectedRoute
+            path=path!("oauth/username")
+            view=OauthUsernamePage
             redirect_path=move || "/"
             condition=move || user_is_logged_in().map(|show| !show)
           />
@@ -113,7 +127,9 @@ fn AppRoutes() -> impl IntoView {
           <Route path=path!("u/:id") view=CommunitiesPage />
           <Route path=path!("saved") view=CommunitiesPage />
 
-          <Route path=path!("modlog") view=CommunitiesPage />
+          <Route path=path!("modlog") view=ModlogPage />
+          <Route path=path!("reports") view=ReportsPage />
+          <Route path=path!("registration_applications") view=ApplicationsPage />
           <Route path=path!("instances") view=CommunitiesPage />
           <Route path=path!("legal") view=CommunitiesPage />
         </ParentRoute>

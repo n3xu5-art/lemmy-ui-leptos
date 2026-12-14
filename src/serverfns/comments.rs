@@ -3,3 +3,6 @@ pub use list_comments::list_comments;
 
 mod report_comment;
 pub use report_comment::create_report_comment_action;
+
+mod create_comment;
+pub use create_comment::*;

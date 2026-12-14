@@ -3,7 +3,7 @@ use crate::{
   serverfns::auth::create_logout_action,
   ui::components::common::icon::{Icon, IconSize, IconType},
 };
-use lemmy_client::lemmy_api_common::lemmy_db_schema::source::person::Person;
+use lemmy_client::lemmy_api_common::person::Person;
 use leptos::{either::Either, prelude::*};
 use leptos_fluent::move_tr;
 use leptos_router::components::A;
@@ -31,6 +31,8 @@ pub fn AuthDropdown() -> impl IntoView {
                 .my_user
                 .map(|my_user| {
                   let Person { ref name, display_name, .. } = my_user.local_user_view.person;
+                  let is_admin = my_user.local_user_view.local_user.admin;
+                  let moderates = is_admin || !my_user.moderates.is_empty();
                   Either::Left(
 
                     view! {
@@ -59,6 +61,24 @@ pub fn AuthDropdown() -> impl IntoView {
                             <li>
                               <A href="/settings">{move_tr!("settings")}</A>
                             </li>
+                            {moderates
+                              .then(|| {
+                                view! {
+                                  <li>
+                                    <A href="/reports">{move_tr!("reports")}</A>
+                                  </li>
+                                }
+                              })}
+                            {is_admin
+                              .then(|| {
+                                view! {
+                                  <li>
+                                    <A href="/registration_applications">
+                                      {move_tr!("registration-applications")}
+                                    </A>
+                                  </li>
+                                }
+                              })}
                             <div class="divider my-0"></div>
                             <li>
                               <ActionForm action=logout_action attr:class="p-0">

@@ -2,7 +2,7 @@ use leptos::prelude::*;
 use pretty_num::PrettyNumber;
 
 #[component]
-pub fn UserStatRow(count: i64, text: Signal<String>) -> impl IntoView {
+pub fn UserStatRow(#[prop(into)] count: i64, text: Signal<String>) -> impl IntoView {
   view! {
     <tr class="*:p-2.5 not-first:border-t-2 not-first:border-accent">
       <td class="text-xs font-semibold">{text}</td>

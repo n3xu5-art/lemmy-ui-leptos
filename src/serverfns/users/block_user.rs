@@ -1,26 +1,16 @@
-use lemmy_client::{
-  lemmy_api_common::{
-    lemmy_db_schema::newtypes::PersonId,
-    person::{BlockPerson, BlockPersonResponse},
-  },
-  LemmyRequest,
-};
+use lemmy_client::lemmy_api_common::person::{PersonId, PersonResponse};
 use leptos::prelude::*;
 
 #[server(prefix = "/serverfn")]
-async fn block_user(id: PersonId, block: bool) -> Result<BlockPersonResponse, ServerFnError> {
-  use crate::utils::{get_client_and_session, GetJwt};
-  let (client, session) = get_client_and_session().await?;
-
-  let jwt = session.get_jwt()?;
+async fn block_user(id: PersonId, block: bool) -> Result<PersonResponse, ServerFnError> {
+  use crate::utils::get_client_and_session;
+  use lemmy_client::lemmy_api_common::person::actions::BlockPerson;
+  let (client, _) = get_client_and_session().await?;
 
   client
-    .block_person(LemmyRequest {
-      body: BlockPerson {
-        person_id: id,
-        block,
-      },
-      jwt,
+    .block_person(BlockPerson {
+      person_id: id,
+      block,
     })
     .await
     .map_err(|e| ServerFnError::ServerError(e.to_string()))

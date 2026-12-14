@@ -1,28 +1,14 @@
-use lemmy_client::{
-  lemmy_api_common::{
-    lemmy_db_schema::newtypes::PostId,
-    post::HidePost as HidePostForm,
-    SuccessResponse,
-  },
-  LemmyRequest,
-};
+use lemmy_client::lemmy_api_common::{post::PostId, SuccessResponse};
 use leptos::prelude::*;
 
 #[server(prefix = "/serverfn")]
 async fn hide_post(id: PostId, hide: bool) -> Result<SuccessResponse, ServerFnError> {
-  use crate::utils::{get_client_and_session, GetJwt};
-  let (client, session) = get_client_and_session().await?;
-
-  let jwt = session.get_jwt()?;
+  use crate::utils::get_client_and_session;
+  use lemmy_client::lemmy_api_common::post::actions::HidePost as HidePostForm;
+  let (client, _) = get_client_and_session().await?;
 
   client
-    .hide_post(LemmyRequest {
-      body: HidePostForm {
-        post_ids: Vec::from([id]),
-        hide,
-      },
-      jwt,
-    })
+    .hide_post(HidePostForm { post_id: id, hide })
     .await
     .map_err(|e| ServerFnError::ServerError(e.to_string()))
 }

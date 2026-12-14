@@ -1,12 +1,12 @@
 use crate::{constants::DEFAULT_AVATAR_PATH, utils::create_user_apub_name};
-use lemmy_client::lemmy_api_common::lemmy_db_schema::source::person::Person;
+use lemmy_client::lemmy_api_common::person::Person;
 use leptos::prelude::*;
 use leptos_router::components::A;
 
 #[component]
 pub fn CreatorListing(#[prop(into)] creator: Signal<Person>) -> impl IntoView {
   let creator = creator.read_untracked();
-  let user_apub_name = create_user_apub_name(&creator.name, creator.actor_id.inner().as_str());
+  let user_apub_name = create_user_apub_name(&creator.name, creator.ap_id.inner().as_str());
   let creator_display_name = creator.display_name.as_ref().unwrap_or(&creator.name);
   let avatar = creator
     .avatar

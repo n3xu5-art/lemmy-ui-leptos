@@ -6,5 +6,6 @@ pub mod filter_bar;
 pub mod icon;
 pub mod markdown_content;
 pub mod sidebar;
+pub mod signed_in;
 pub mod text_input;
 pub mod vote_buttons;

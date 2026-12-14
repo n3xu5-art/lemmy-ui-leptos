@@ -17,7 +17,7 @@ use crate::{
 };
 use components::A;
 use hooks::use_matched;
-use lemmy_client::lemmy_api_common::lemmy_db_views::structs::*;
+use lemmy_client::lemmy_api_common::post::PostView;
 use leptos::prelude::*;
 use leptos_router::*;
 use std::sync::Arc;
@@ -68,48 +68,62 @@ pub fn PostListing(post_view: PostView) -> impl IntoView {
   });
   let has_embed_video_url = Signal::derive(move || embed_video_url.read().is_some());
 
-  let time_since_post = Memo::new(move |_| get_time_since(&post_state.read().post.published));
+  let time_since_post = Memo::new(move |_| get_time_since(&post_state.read().post.published_at));
   let site_resource = expect_context::<SiteResource>();
 
   // TODO: These fields will need to be updateable once editing posts is supported
   let (post_name, _set_post_name) = slice!(post_state.post.name);
 
   // TODO: Will need setter once creating comments is supported
-  let (comments, _set_comments) = slice!(post_state.counts.comments);
+  let comments = Signal::derive(move || post_state.read().post.comments);
   let num_comments_label = Signal::derive(move || format!("{} comments", comments.get()));
 
-  let (my_vote, set_my_vote) = slice!(post_state.my_vote);
-  let (score, set_score) = slice!(post_state.counts.score);
-  let (_upvotes, set_upvotes) = slice!(post_state.counts.upvotes);
-  let (_downvotes, set_downvotes) = slice!(post_state.counts.downvotes);
+  // Lemmy 1.0 keeps the signed-in user's state for a post in `post_actions`, and the counts on
+  // the post itself. The vote buttons still speak in scores: 1 up, -1 down.
+  let my_vote = Signal::derive(move || {
+    post_state
+      .read()
+      .post_actions
+      .as_ref()
+      .and_then(|actions| actions.vote_is_upvote)
+      .map(|is_upvote| if is_upvote { 1 } else { -1 })
+  });
+  let score = Signal::derive(move || i64::from(post_state.read().post.score));
 
+  // Vote and save answer with the whole updated post, so take it as the new state.
   let vote_action = create_vote_post_action();
   Effect::new(move |_| {
     let response = vote_action.value();
 
     if let Some(response) = response.read().as_ref().and_then(|r| r.as_ref().ok()) {
-      set_my_vote.set(response.post_view.my_vote);
-      set_score.set(response.post_view.counts.score);
-      set_upvotes.set(response.post_view.counts.upvotes);
-      set_downvotes.set(response.post_view.counts.downvotes);
+      post_state.set(response.post_view.clone());
     }
   });
 
-  let (saved, set_saved) = slice!(post_state.saved);
+  let saved = Signal::derive(move || {
+    post_state
+      .read()
+      .post_actions
+      .as_ref()
+      .is_some_and(|actions| actions.saved_at.is_some())
+  });
   let save_action = create_save_post_action();
   Effect::new(move |_| {
     let response = save_action.value();
 
     if let Some(response) = response.read().as_ref().and_then(|r| r.as_ref().ok()) {
-      set_saved.set(response.post_view.saved);
+      post_state.set(response.post_view.clone());
     }
   });
 
-  let (hidden, set_hidden) = create_slice(
-    post_state,
-    |post_view| Hidden(post_view.hidden),
-    |post_view, hidden| post_view.hidden = hidden,
-  );
+  // Hiding answers only with success, so the state is kept here.
+  let hidden_state = RwSignal::new(Hidden(
+    post_view
+      .post_actions
+      .as_ref()
+      .is_some_and(|actions| actions.hidden_at.is_some()),
+  ));
+  let hidden: Signal<Hidden> = hidden_state.into();
   let hide_post_action = create_hide_post_action();
   Effect::new(move |_| {
     let response = hide_post_action.value();
@@ -120,7 +134,7 @@ pub fn PostListing(post_view: PostView) -> impl IntoView {
       .and_then(|r| r.as_ref().ok().map(|r| r.success))
       .unwrap_or(false)
     {
-      set_hidden.set(!hidden.get().0);
+      hidden_state.update(|hidden| hidden.0 = !hidden.0);
     }
   });
   provide_context(hidden);
@@ -172,6 +186,7 @@ pub fn PostListing(post_view: PostView) -> impl IntoView {
                     (language_id.0 != 0)
                       .then(|| {
                         site_response
+                          .site
                           .all_languages
                           .into_iter()
                           .find(|l| l.id == language_id)

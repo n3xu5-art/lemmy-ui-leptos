@@ -11,7 +11,9 @@ leptos = "0.7"
 leptos_meta = "0.7"
 leptos_router = "0.7"
 cfg-if = "1"
-lemmy-client = "1.0.5"
+lemmy-client = "=1.0.0-beta.2"
+# lemmy_api_common does not re-export ListingType or PostSortType; keep in step with lemmy-client.
+lemmy_db_schema_file = "=1.0.0-beta.2"
 serde = "1.0"
 
 # required for better debug messages
@@ -25,6 +27,11 @@ actix-session = { version = "0.10", features = [
   "cookie-session",
 ], optional = true }
 tokio = { version = "1.44", optional = true, features = ["macros"] }
+# server-side sign-in with OAuth/OIDC (PKCE)
+base64 = { version = "0.22", optional = true }
+getrandom = { version = "0.3", optional = true }
+serde_json = { version = "1.0", optional = true }
+sha2 = { version = "0.10", optional = true }
 strum = { version = "0.27", features = ["derive"] }
 leptos-use = "0.15"
 pretty-num = "0.1"
@@ -72,6 +79,10 @@ ssr = [
   "dep:actix-files",
   "dep:actix-session",
   "dep:tokio",
+  "dep:base64",
+  "dep:getrandom",
+  "dep:serde_json",
+  "dep:sha2",
 ]
 
 [lints.clippy]

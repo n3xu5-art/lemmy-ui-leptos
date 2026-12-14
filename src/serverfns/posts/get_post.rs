@@ -3,14 +3,12 @@ use leptos::prelude::{server, server_fn::codec::GetUrl, ServerFnError};
 
 #[server(prefix = "/serverfn", input = GetUrl)]
 pub async fn get_post(body: GetPostBody) -> Result<GetPostResponse, ServerFnError> {
-  use crate::utils::{get_client_and_session, GetJwt};
-  use lemmy_client::LemmyRequest;
+  use crate::utils::get_client_and_session;
 
-  let (client, session) = get_client_and_session().await?;
-  let jwt = session.get_jwt()?;
+  let (client, _) = get_client_and_session().await?;
 
   client
-    .get_post(LemmyRequest { body, jwt })
+    .get_post(body)
     .await
     .map_err(|e| ServerFnError::ServerError(e.to_string()))
 }

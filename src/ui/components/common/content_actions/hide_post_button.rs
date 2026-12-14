@@ -3,7 +3,7 @@ use crate::{
   ui::components::common::icon::{Icon, IconType},
   utils::{traits::ToStr, types::Hidden},
 };
-use lemmy_client::lemmy_api_common::lemmy_db_schema::newtypes::PostId;
+use lemmy_client::lemmy_api_common::post::PostId;
 use leptos::{form::ActionForm, prelude::*};
 use leptos_fluent::tr;
 

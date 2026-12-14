@@ -1,5 +1,5 @@
 use crate::constants::DEFAULT_AVATAR_PATH;
-use lemmy_client::lemmy_api_common::lemmy_db_schema::source::person::Person;
+use lemmy_client::lemmy_api_common::person::Person;
 use leptos::prelude::*;
 use leptos_router::components::A;
 

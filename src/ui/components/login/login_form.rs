@@ -31,6 +31,7 @@ pub fn LoginForm() -> impl IntoView {
         id="username"
         name="username_or_email"
         label=move || tr!("username")
+        autocomplete="username"
         required=true
         min_length=3
       />
@@ -40,6 +41,7 @@ pub fn LoginForm() -> impl IntoView {
         name="password"
         label=move || tr!("password")
         input_type=InputType::Password
+        autocomplete="current-password"
         pattern=".{10,60}"
         required=true
       />

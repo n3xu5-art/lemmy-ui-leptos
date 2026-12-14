@@ -1,22 +1,19 @@
-use lemmy_client::lemmy_api_common::community::{
-  ListCommunities as ListCommunitiesBody,
-  ListCommunitiesResponse,
+use lemmy_client::lemmy_api_common::{
+  community::{CommunityView, ListCommunities as ListCommunitiesBody},
+  PagedResponse,
 };
-use leptos::prelude::{server_fn::codec::GetUrl, *};
+use leptos::prelude::{server, server_fn::codec::GetUrl, ServerFnError};
 
 #[server(prefix = "/serverfn", input = GetUrl)]
 pub async fn list_communities(
   body: ListCommunitiesBody,
-) -> Result<ListCommunitiesResponse, ServerFnError> {
-  use crate::utils::{get_client_and_session, GetJwt};
-  use lemmy_client::LemmyRequest;
+) -> Result<PagedResponse<CommunityView>, ServerFnError> {
+  use crate::utils::get_client_and_session;
 
-  let (client, session) = get_client_and_session().await?;
-
-  let jwt = session.get_jwt()?;
+  let (client, _) = get_client_and_session().await?;
 
   client
-    .list_communities(LemmyRequest { body, jwt })
+    .list_communities(body)
     .await
     .map_err(|e| ServerFnError::ServerError(e.to_string()))
 }

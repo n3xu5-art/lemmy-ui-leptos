@@ -2,7 +2,7 @@ use crate::{
   ui::components::common::icon::{Icon, IconSize, IconType},
   utils::{is_image, is_video},
 };
-use lemmy_client::lemmy_api_common::lemmy_db_schema::newtypes::PostId;
+use lemmy_client::lemmy_api_common::post::PostId;
 use leptos::{either::Either, prelude::*};
 use leptos_router::components::A;
 use std::sync::Arc;

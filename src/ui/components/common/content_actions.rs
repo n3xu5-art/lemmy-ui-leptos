@@ -11,7 +11,7 @@ use crate::{
   },
 };
 use hide_post_button::HidePostButton;
-use lemmy_client::lemmy_api_common::lemmy_db_schema::source::person::Person;
+use lemmy_client::lemmy_api_common::person::Person;
 use leptos::prelude::*;
 use leptos_fluent::move_tr;
 use leptos_router::components::A;

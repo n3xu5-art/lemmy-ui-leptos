@@ -15,3 +15,6 @@ pub use vote_post::*;
 
 mod hide_post;
 pub use hide_post::{create_hide_post_action, HidePostAction};
+
+mod create_post;
+pub use create_post::create_create_post_action;

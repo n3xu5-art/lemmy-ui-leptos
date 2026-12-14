@@ -5,4 +5,7 @@ pub mod home;
 pub mod layouts;
 pub mod login;
 pub mod modals;
+pub mod moderation;
+pub mod oauth;
 pub mod post;
+pub mod signup;
